@@ -1,0 +1,179 @@
+{
+  "name": "create_caresignal_core_tables",
+  "dry_run": false,
+  "schema": {
+    "tables": {
+      "patients": {
+        "columns": {
+          "id": { "type": "uuid", "primaryKey": true, "default": "gen_random_uuid()" },
+          "user_id": { "type": "text", "nullable": false },
+          "name": { "type": "text", "nullable": false },
+          "age": { "type": "integer" },
+          "conditions": { "type": "jsonb", "default": "'[]'::jsonb" },
+          "medications": { "type": "jsonb", "default": "'[]'::jsonb" },
+          "allergies": { "type": "jsonb", "default": "'[]'::jsonb" },
+          "conditions_text": { "type": "text" },
+          "medications_text": { "type": "text" },
+          "allergies_text": { "type": "text" },
+          "preferred_hospital": { "type": "text" },
+          "notes": { "type": "text" },
+          "status": { "type": "text", "default": "'admitted'" },
+          "acuity": { "type": "text", "default": "'watch'" },
+          "room_number": { "type": "text" },
+          "attending_clinician": { "type": "text" },
+          "outcome": { "type": "text" },
+          "discharge_reason": { "type": "text" },
+          "created_at": { "type": "timestamptz", "default": "now()" },
+          "updated_at": { "type": "timestamptz", "default": "now()" }
+        },
+        "indexes": {
+          "idx_patients_user": { "columns": ["user_id"] },
+          "idx_patients_status": { "columns": ["status"] },
+          "idx_patients_created": { "columns": ["created_at"] }
+        }
+      },
+      "rooms": {
+        "columns": {
+          "id": { "type": "uuid", "primaryKey": true, "default": "gen_random_uuid()" },
+          "room_number": { "type": "text", "nullable": false },
+          "room_type": { "type": "text", "nullable": false },
+          "status": { "type": "text", "default": "'available'" },
+          "capacity": { "type": "integer", "default": "1" },
+          "notes": { "type": "text" },
+          "created_at": { "type": "timestamptz", "default": "now()" }
+        },
+        "indexes": {
+          "idx_rooms_number": { "columns": ["room_number"] },
+          "idx_rooms_status": { "columns": ["status"] }
+        }
+      },
+      "clinicians": {
+        "columns": {
+          "id": { "type": "uuid", "primaryKey": true, "default": "gen_random_uuid()" },
+          "name": { "type": "text", "nullable": false },
+          "role": { "type": "text", "nullable": false },
+          "specialty": { "type": "text" },
+          "status": { "type": "text", "default": "'available'" },
+          "next_available_at": { "type": "timestamptz" },
+          "created_at": { "type": "timestamptz", "default": "now()" }
+        },
+        "indexes": {
+          "idx_clinicians_status": { "columns": ["status"] },
+          "idx_clinicians_specialty": { "columns": ["specialty"] }
+        }
+      },
+      "patient_movements": {
+        "columns": {
+          "id": { "type": "uuid", "primaryKey": true, "default": "gen_random_uuid()" },
+          "patient_id": { "type": "uuid", "nullable": false, "references": { "table": "patients", "column": "id", "onDelete": "CASCADE" } },
+          "from_status": { "type": "text" },
+          "to_status": { "type": "text", "nullable": false },
+          "acuity": { "type": "text" },
+          "room_number": { "type": "text" },
+          "attending_clinician": { "type": "text" },
+          "reason": { "type": "text" },
+          "outcome": { "type": "text" },
+          "created_at": { "type": "timestamptz", "default": "now()" }
+        },
+        "indexes": {
+          "idx_movements_patient": { "columns": ["patient_id"] },
+          "idx_movements_created": { "columns": ["created_at"] }
+        }
+      },
+      "emergency_contacts": {
+        "columns": {
+          "id": { "type": "uuid", "primaryKey": true, "default": "gen_random_uuid()" },
+          "patient_id": { "type": "uuid", "nullable": false, "references": { "table": "patients", "column": "id", "onDelete": "CASCADE" } },
+          "name": { "type": "text", "nullable": false },
+          "relationship": { "type": "text" },
+          "phone": { "type": "text" },
+          "priority": { "type": "integer", "default": "1" },
+          "created_at": { "type": "timestamptz", "default": "now()" }
+        },
+        "indexes": {
+          "idx_contacts_patient": { "columns": ["patient_id"] }
+        }
+      },
+      "health_events": {
+        "columns": {
+          "id": { "type": "uuid", "primaryKey": true, "default": "gen_random_uuid()" },
+          "patient_id": { "type": "uuid", "nullable": false, "references": { "table": "patients", "column": "id", "onDelete": "CASCADE" } },
+          "text": { "type": "text", "nullable": false },
+          "severity": { "type": "text", "default": "'watch'" },
+          "created_at": { "type": "timestamptz", "default": "now()" }
+        },
+        "indexes": {
+          "idx_health_events_patient": { "columns": ["patient_id"] },
+          "idx_health_events_created": { "columns": ["created_at"] }
+        }
+      },
+      "documents": {
+        "columns": {
+          "id": { "type": "uuid", "primaryKey": true, "default": "gen_random_uuid()" },
+          "patient_id": { "type": "uuid", "nullable": false, "references": { "table": "patients", "column": "id", "onDelete": "CASCADE" } },
+          "title": { "type": "text", "nullable": false },
+          "text": { "type": "text", "nullable": false },
+          "source": { "type": "text", "default": "'care-document'" },
+          "created_at": { "type": "timestamptz", "default": "now()" }
+        },
+        "indexes": {
+          "idx_documents_patient": { "columns": ["patient_id"] }
+        }
+      },
+      "rag_chunks": {
+        "columns": {
+          "id": { "type": "uuid", "primaryKey": true, "default": "gen_random_uuid()" },
+          "patient_id": { "type": "uuid", "nullable": false, "references": { "table": "patients", "column": "id", "onDelete": "CASCADE" } },
+          "source_type": { "type": "text", "nullable": false },
+          "source_id": { "type": "text" },
+          "title": { "type": "text", "nullable": false },
+          "text": { "type": "text", "nullable": false },
+          "created_at": { "type": "timestamptz", "default": "now()" }
+        },
+        "indexes": {
+          "idx_rag_chunks_patient": { "columns": ["patient_id"] },
+          "idx_rag_chunks_created": { "columns": ["created_at"] }
+        }
+      },
+      "incidents": {
+        "columns": {
+          "id": { "type": "uuid", "primaryKey": true, "default": "gen_random_uuid()" },
+          "patient_id": { "type": "uuid", "nullable": false, "references": { "table": "patients", "column": "id", "onDelete": "CASCADE" } },
+          "status": { "type": "text", "default": "'ready'" },
+          "emergency_input": { "type": "text", "nullable": false },
+          "created_at": { "type": "timestamptz", "default": "now()" }
+        },
+        "indexes": {
+          "idx_incidents_patient": { "columns": ["patient_id"] }
+        }
+      },
+      "incident_outputs": {
+        "columns": {
+          "id": { "type": "uuid", "primaryKey": true, "default": "gen_random_uuid()" },
+          "patient_id": { "type": "uuid", "nullable": false, "references": { "table": "patients", "column": "id", "onDelete": "CASCADE" } },
+          "emergency_input": { "type": "text", "nullable": false },
+          "remembered_context": { "type": "jsonb", "default": "'[]'::jsonb" },
+          "generated_handoff": { "type": "jsonb", "nullable": false },
+          "created_at": { "type": "timestamptz", "default": "now()" }
+        },
+        "indexes": {
+          "idx_outputs_patient": { "columns": ["patient_id"] }
+        }
+      },
+      "agent_events": {
+        "columns": {
+          "id": { "type": "uuid", "primaryKey": true, "default": "gen_random_uuid()" },
+          "user_id": { "type": "text", "nullable": false },
+          "action_type": { "type": "text", "nullable": false },
+          "input": { "type": "text" },
+          "output": { "type": "jsonb" },
+          "created_at": { "type": "timestamptz", "default": "now()" }
+        },
+        "indexes": {
+          "idx_agent_events_user": { "columns": ["user_id"] },
+          "idx_agent_events_created": { "columns": ["created_at"] }
+        }
+      }
+    }
+  }
+}

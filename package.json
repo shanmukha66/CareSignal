@@ -1,0 +1,35 @@
+{
+  "name": "caresignal-command-center",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "telegram:agent": "node scripts/telegram-agent.mjs",
+    "admit:bulk50": "node scripts/bulk-admit-patients.mjs",
+    "admit:patients": "node scripts/admission-generator.mjs",
+    "monitor:patients": "node scripts/patient-monitor-agent.mjs",
+    "ward:orchestrator": "node scripts/ward-orchestrator-agent.mjs",
+    "ward:state": "node scripts/ward-state-randomizer.mjs",
+    "ward:emergency-loop": "node scripts/ward-emergency-loop.mjs",
+    "spectrum:whatsapp": "node scripts/spectrum-whatsapp-agent.mjs",
+    "lint": "next lint"
+  },
+  "dependencies": {
+    "lucide-react": "^0.468.0",
+    "next": "^14.2.5",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "spectrum-ts": "^4.2.0",
+    "tsx": "^4.22.4"
+  },
+  "devDependencies": {
+    "@types/node": "^20.14.10",
+    "@types/react": "^18.3.3",
+    "@types/react-dom": "^18.3.0",
+    "eslint": "^8.57.0",
+    "eslint-config-next": "^14.2.5",
+    "typescript": "^5.5.3"
+  }
+}
